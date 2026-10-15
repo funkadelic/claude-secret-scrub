@@ -1,0 +1,1 @@
+{ "name": "secret-scrub", "version": "0.1.0", "description": "Redacts tokens, keys and passwords from tool results before they reach the model or the session transcript", "author": { "name": "funkadelic" } }

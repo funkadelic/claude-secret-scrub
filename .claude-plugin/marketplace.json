@@ -1,0 +1,5 @@
+{
+  "name": "claude-secret-scrub",
+  "owner": { "name": "funkadelic" },
+  "plugins": [{ "name": "secret-scrub", "source": "./" }]
+}
