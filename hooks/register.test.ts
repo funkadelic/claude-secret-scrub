@@ -94,7 +94,20 @@ test('redacts a Google key ending in a dash', () => {
   }
 })
 
+test('redacts an OpenAI key glued onto a word', () => {
+  const mixed = 'aB3dE5fG7hJ9kL1mN2pQ'
+  for (const key of ['sk' + '-' + mixed + mixed, 'sk' + '-proj-' + mixed + '_' + mixed]) {
+    for (const pre of ['X', 'key', '7']) {
+      expect(scrubText(pre + key)).toBe(`${pre}[REDACTED:openai-key]`)
+    }
+  }
+})
+
 test('leaves long slugs containing sk- alone', () => {
-  const slugs = 'task-list-for-the-quarterly-planning-review disk-usage-report-for-the-staging-cluster'
-  expect(scrubText(slugs)).toBe(slugs)
+  const slugs = [
+    'task-list-for-the-quarterly-planning-review',
+    'disk-usage-report-for-the-staging-cluster',
+    'disk-usage-Report-2026-12-24-for-the-Staging-Cluster',
+  ]
+  for (const slug of slugs) expect(scrubText(slug)).toBe(slug)
 })

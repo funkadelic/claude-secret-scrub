@@ -10,6 +10,8 @@ const RULES: ReadonlyArray<[string, RegExp]> = [
   ['anthropic-key', /sk-ant-[A-Za-z0-9_-]{20,}/g],
   // `sk-` also ends words like `task-`, so a letter or digit before it must close an escape or color code.
   ['openai-key', /(?:(?<![A-Za-z0-9])|(?<=\\(?:[bfnrt]|u[0-9A-Fa-f]{4})|\[[\d;]*m))sk-(?:proj-)?[A-Za-z0-9_-]{32,}/g],
+  // Right after a word, only a key-like value counts: a capital, a digit and 20 letters or digits in a row.
+  ['openai-key', /sk-(?=[A-Za-z0-9_-]{0,200}?[A-Za-z0-9]{20})(?=[A-Za-z0-9_-]{0,200}?[A-Z])(?=[A-Za-z0-9_-]{0,200}?\d)[A-Za-z0-9_-]{32,}/g],
   ['aws-key-id', /(?:AKIA|ASIA)[A-Z0-9]{16}\b/g],
   ['google-api-key', /AIza[0-9A-Za-z_-]{35}/g],
   ['jwt', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g],
