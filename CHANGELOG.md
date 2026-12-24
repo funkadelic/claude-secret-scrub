@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/funkadelic/claude-secret-scrub/compare/v0.1.3...v0.1.4) (2026-12-24)
+
+
+### Fixed
+
+* redact secrets in denied tool call messages ([#15](https://github.com/funkadelic/claude-secret-scrub/issues/15)) ([875279b](https://github.com/funkadelic/claude-secret-scrub/commit/875279b309d3fd6476d9c6612568b8272913f50c))
+
 ## [0.1.3](https://github.com/funkadelic/claude-secret-scrub/compare/v0.1.2...v0.1.3) (2026-12-24)
 
 
