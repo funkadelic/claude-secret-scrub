@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'claude-code/testing'
-import { scrubText } from './scrub.ts'
+import { scrubDeep, scrubText } from './scrub.ts'
 
 // Fixtures are assembled at runtime so scanners do not flag this file.
 const GH = 'gh' + 'p_' + 'A1b2C3d4'.repeat(5)
@@ -110,4 +110,75 @@ test('leaves long slugs containing sk- alone', () => {
     'disk-usage-Report-2026-12-24-for-the-Staging-Cluster',
   ]
   for (const slug of slugs) expect(scrubText(slug)).toBe(slug)
+})
+
+test('scrubs strings nested in arrays and leaves base64 data and other values alone', () => {
+  const value = { list: [GH, 1, null, true], base64: GH, nested: { stdout: GH } }
+  expect(scrubDeep(value)).toEqual({
+    list: ['[REDACTED:github-pat]', 1, null, true],
+    base64: GH,
+    nested: { stdout: '[REDACTED:github-pat]' },
+  })
+})
+
+test('leaves a secret-named assignment alone unless the value mixes letters and digits', () => {
+  for (const line of ['token = resolveAccessToken', 'token = 123456789012345']) {
+    expect(scrubText(line)).toBe(line)
+  }
+})
+
+test('passes a denied call through untouched', async ($, on) => {
+  on('tool.call', () => ({ deny: 'not allowed' }))
+  const ran = await $.tool.call({ tool: 'Bash', command: 'env' })
+  expect(ran.deny).toBe('not allowed')
+})
+
+test('withholds the output when scrubbing fails', async ($, on) => {
+  // A value that refers to itself cannot be walked or serialized.
+  const result: Record<string, unknown> = { stdout: GH }
+  result.self = result
+  on('tool.call', () => ({ result }))
+  const ran = await $.tool.call({ tool: 'Bash', command: 'env' })
+  expect(ran.deny).toBe('secret-scrub: scrub failed, output withheld.')
+})
+
+test('redacts a fine-grained GitHub token', () => {
+  expect(scrubText('github' + '_pat_' + RUN + '_' + RUN)).toBe('[REDACTED:github-pat]')
+})
+
+test('redacts an all-lowercase OpenAI key after an escape or color code', () => {
+  const key = 'sk' + '-' + 'abcdefgh'.repeat(5)
+  for (const pre of ['', ' ', '\\n', '\\u000a', '\x1b[m', '\x1b[1;32m']) {
+    expect(scrubText(pre + key)).toBe(`${pre}[REDACTED:openai-key]`)
+  }
+})
+
+test('leaves a slug alone when it has a long word but no capital or no digit', () => {
+  for (const slug of [
+    'task-internationalizationwork-2026-for-the-website',
+    'task-Internationalizationwork-for-the-Website-team',
+  ]) {
+    expect(scrubText(slug)).toBe(slug)
+  }
+})
+
+test('redacts assignments however the secret is named or quoted', () => {
+  const value = 'q8Fj2kLm9Zp4Xw7Rt'
+  for (const pre of [
+    'apikey=',
+    'api-key: ',
+    'my.app.token = ',
+    'DB_PASSWD=',
+    'password_v2=',
+    '"client_secret" : "',
+    "credential='",
+  ]) {
+    expect(scrubText(pre + value)).toBe(`${pre}[REDACTED:secret]`)
+  }
+})
+
+test('scrubs error text even when the result is clean', async ($, on) => {
+  on('tool.call', () => ({ isError: true, result: 'exit code 1', text: `failed: ${GH}` }))
+  const ran = await $.tool.call({ tool: 'Bash', command: 'false' })
+  expect(ran.deny).toBe('failed: [REDACTED:github-pat]')
 })

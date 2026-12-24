@@ -2,3 +2,7 @@
 .claude/
 CLAUDE.md
 CLAUDE.local.md
+node_modules/
+coverage/
+reports/
+.stryker-tmp/

@@ -54,6 +54,15 @@ claude plugin test .
 claude plugin validate --strict .
 ```
 
+Install the development tools with `npm install`, then:
+
+```sh
+npm run lint
+npm run format
+npm run test:coverage  # the same tests under Vitest, held to 100% coverage
+npm run test:mutation  # Stryker, run by hand
+```
+
 `bun test` does not work here: Claude Code supplies the test module.
 
 ## License
