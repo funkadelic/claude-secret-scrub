@@ -1,5 +1,6 @@
 {
   "name": "claude-secret-scrub",
+  "description": "Redacts tokens, keys and passwords from Claude Code tool output",
   "owner": { "name": "funkadelic" },
   "plugins": [{ "name": "secret-scrub", "source": "./" }]
 }

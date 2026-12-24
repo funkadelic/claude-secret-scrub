@@ -1,0 +1,41 @@
+name: PR Title
+permissions:
+  contents: read
+  pull-requests: read
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  lint-pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Squash merges use the PR title as the commit subject. `deps` and `deps-dev` are
+          # what Dependabot emits.
+          types: |
+            feat
+            fix
+            docs
+            refactor
+            test
+            chore
+            build
+            ci
+            perf
+            style
+            revert
+            deps
+            deps-dev
+          requireScope: false
+          # The default pattern cannot match the hyphen in `deps-dev`.
+          headerPattern: '^([\w-]*)(?:\(([\w$.\-*\s]*)\))?: (.*)$'
+          headerPatternCorrespondence: 'type, scope, subject'
+          subjectPattern: ^(?![A-Z]).+$
+          subjectPatternError: |
+            The subject "{subject}" must start with a lowercase letter.

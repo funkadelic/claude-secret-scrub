@@ -44,3 +44,18 @@ output is withheld rather than passed through.
   will not match.
 - Pattern matching is not a guarantee. Keep running a secret scanner such as gitleaks on anything
   you sync or share.
+
+## Development
+
+Run the tests and check the manifests from the repo root:
+
+```sh
+claude plugin test .
+claude plugin validate --strict .
+```
+
+`bun test` does not work here: Claude Code supplies the test module.
+
+## License
+
+[MIT](LICENSE)
