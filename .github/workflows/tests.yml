@@ -88,8 +88,17 @@ jobs:
           name: coverage
           path: coverage
 
+      # Sonar measures new code from the previous version, so each scan has to report one.
+      - name: Resolve project version
+        id: version
+        run: echo "version=$(jq -er .version .claude-plugin/plugin.json)" >> "$GITHUB_OUTPUT"
+
       - name: SonarQube auth
         uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2
 
       - name: SonarQube scan
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        with:
+          args: >-
+            -Dsonar.projectVersion=${{ steps.version.outputs.version }}
+            -Dsonar.qualitygate.wait=true
