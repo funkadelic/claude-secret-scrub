@@ -1,0 +1,10 @@
+.planning
+.claude
+.claude-plugin/types
+coverage
+reports
+.stryker-tmp
+# Owned by release-please.
+CHANGELOG.md
+.release-please-manifest.json
+.claude-plugin/plugin.json

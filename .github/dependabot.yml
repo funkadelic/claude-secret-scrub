@@ -1,5 +1,29 @@
 version: 2
 updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
+    # These pin each other to an exact version, so a major has to move in one PR.
+    groups:
+      stryker:
+        patterns: ['@stryker-mutator/*']
+        update-types: [major]
+      vitest:
+        patterns: ['vitest', '@vitest/*']
+        update-types: [major]
+      npm-patch:
+        patterns: ['*']
+        update-types: [patch]
+      npm-minor:
+        patterns: ['*']
+        update-types: [minor]
+    commit-message:
+      prefix: deps
+      prefix-development: deps-dev
   - package-ecosystem: github-actions
     directory: /
     schedule:
