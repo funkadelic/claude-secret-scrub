@@ -22,7 +22,7 @@ export const test = (name: string, body: Body) =>
     const hook$ = { plugin: { name: 'secret-scrub' }, ui: { toast: () => undefined } }
     const call = async (e: Call) => {
       try {
-        return await handlers.hook(hook$, e, async (event: unknown) => handlers.core(hook$, event))
+        return await handlers.hook(hook$, e, (event: unknown) => handlers.core(hook$, event))
       } catch (error) {
         return handlers.error(hook$, error)
       }
