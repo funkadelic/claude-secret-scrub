@@ -44,6 +44,27 @@ test('turns an errored result holding a secret into a scrubbed deny', async ($, 
   expect(ran.deny).toBe('failed: [REDACTED:github-pat]')
 })
 
+test('scrubs an errored result whose secret is only in result', async ($, on) => {
+  const errors = [
+    { ran: { result: `failed: ${GH}` }, deny: 'failed: [REDACTED:github-pat]' },
+    { ran: { result: { stderr: GH } }, deny: '{"stderr":"[REDACTED:github-pat]"}' },
+    { ran: { result: GH, text: 'exit code 1' }, deny: 'exit code 1' },
+  ]
+  let i = 0
+  on('tool.call', () => ({ isError: true, ...errors[i]!.ran }))
+  for (; i < errors.length; i++) {
+    const ran = await $.tool.call({ tool: 'Bash', command: 'false' })
+    expect(ran.deny).toBe(errors[i]!.deny)
+  }
+})
+
+test('passes a clean errored result through untouched', async ($, on) => {
+  on('tool.call', () => ({ isError: true, result: 'exit code 1' }))
+  const ran = await $.tool.call({ tool: 'Bash', command: 'false' })
+  expect(ran.deny).toBe(undefined)
+  expect(ran.result).toBe('exit code 1')
+})
+
 const RUN = 'A1B2C3D4E5F6G7H8'
 const TOKENS: Record<string, string> = {
   'github-pat': GH,
