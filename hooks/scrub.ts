@@ -1,16 +1,18 @@
 // Shapes drawn from gitleaks findings in synced session transcripts.
 // Order matters: specific prefixes before the generic key=value rule.
+// No leading \b: in JSON text a token can follow a literal `\n`, whose `n` is a word char.
 const RULES: ReadonlyArray<[string, RegExp]> = [
   ['private-key', /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g],
   ['github-pat', /(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})\b/g],
   ['gitlab-pat', /glpat-[A-Za-z0-9_-]{20,}/g],
-  ['stripe-key', /\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}\b/g],
+  ['stripe-key', /[sr]k_(?:live|test)_[A-Za-z0-9]{16,}\b/g],
   ['slack-token', /xox[abposr]-[A-Za-z0-9-]{10,}/g],
   ['anthropic-key', /sk-ant-[A-Za-z0-9_-]{20,}/g],
-  ['openai-key', /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/g],
-  ['aws-key-id', /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g],
-  ['google-api-key', /\bAIza[0-9A-Za-z_-]{35}\b/g],
-  ['jwt', /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g],
+  // `sk-` also ends words like `task-`, so a letter or digit before it must close an escape or color code.
+  ['openai-key', /(?:(?<![A-Za-z0-9])|(?<=\\(?:[bfnrt]|u[0-9A-Fa-f]{4})|\[[\d;]*m))sk-(?:proj-)?[A-Za-z0-9_-]{32,}/g],
+  ['aws-key-id', /(?:AKIA|ASIA)[A-Z0-9]{16}\b/g],
+  ['google-api-key', /AIza[0-9A-Za-z_-]{35}/g],
+  ['jwt', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g],
 ]
 
 // Keeps the user and host, hides the password in scheme://user:pass@host.
