@@ -44,6 +44,36 @@ test('turns an errored result holding a secret into a scrubbed deny', async ($, 
   expect(ran.deny).toBe('failed: [REDACTED:github-pat]')
 })
 
-test('redacts a token glued to a preceding word char', () => {
-  expect(scrubText(`\\n${GH}`)).toBe('\\n[REDACTED:github-pat]')
+const RUN = 'A1B2C3D4E5F6G7H8'
+const TOKENS: Record<string, string> = {
+  'github-pat': GH,
+  'gitlab-pat': 'glp' + 'at-' + RUN + 'abcd',
+  'stripe-key': STRIPE,
+  'slack-token': 'xo' + 'xb-' + RUN,
+  'anthropic-key': 'sk' + '-ant-' + RUN + 'abcd',
+  'openai-key': 'sk' + '-proj-' + RUN + RUN,
+  'aws-key-id': 'AK' + 'IA' + RUN,
+  'google-api-key': 'AI' + 'za' + RUN + RUN + 'abc',
+  jwt: ['ey' + 'J' + RUN, 'ey' + 'J' + RUN, RUN].join('.'),
+}
+
+// Escapes and color codes as they appear in JSON text and terminal output.
+const GLUE = ['', '\\n', '\\t', '\\u000a', '\\u001b[32m', '\x1b[1;32m', 'MY_']
+
+for (const [name, token] of Object.entries(TOKENS)) {
+  test(`redacts ${name} glued to a preceding word char`, () => {
+    for (const pre of GLUE) expect(scrubText(pre + token)).toBe(`${pre}[REDACTED:${name}]`)
+  })
+}
+
+test('redacts a Google key ending in a dash', () => {
+  const key = 'AI' + 'za' + RUN + RUN + 'ab-'
+  for (const post of ['', '"', ' ', '\n', '-x']) {
+    expect(scrubText(key + post)).toBe(`[REDACTED:google-api-key]${post}`)
+  }
+})
+
+test('leaves long slugs containing sk- alone', () => {
+  const slugs = 'task-list-for-the-quarterly-planning-review disk-usage-report-for-the-staging-cluster'
+  expect(scrubText(slugs)).toBe(slugs)
 })
