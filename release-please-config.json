@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "85ff63ec7533c122a83f765924fd62756c65471b",
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "extra-files": [{ "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" }],
+      "bump-minor-pre-major": true,
+      "include-component-in-tag": false,
+      "pull-request-header": " ",
+      "pull-request-footer": " ",
+      "changelog-sections": [
+        { "type": "feat", "section": "Added" },
+        { "type": "fix", "section": "Fixed" },
+        { "type": "perf", "section": "Changed" },
+        { "type": "refactor", "section": "Changed" },
+        { "type": "docs", "section": "Documentation", "hidden": true },
+        { "type": "test", "section": "Testing", "hidden": true },
+        { "type": "build", "section": "Changed", "hidden": true },
+        { "type": "ci", "section": "Changed", "hidden": true },
+        { "type": "chore", "section": "Changed", "hidden": true }
+      ]
+    }
+  }
+}
