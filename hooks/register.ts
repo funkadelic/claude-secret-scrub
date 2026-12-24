@@ -10,7 +10,10 @@ export const register: Register = on => {
     if (ran.isError) {
       const text = ran.text ?? ''
       const clean = scrubText(text)
-      return clean === text ? ran : { deny: clean }
+      // The transcript stores `result`, and `text` can be absent, so check both.
+      const result = scrubDeep(ran.result)
+      if (clean === text && JSON.stringify(result) === JSON.stringify(ran.result)) return ran
+      return { deny: clean || (typeof result === 'string' ? result : JSON.stringify(result)) }
     }
 
     const result = scrubDeep(ran.result)
