@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Hold new releases a few days so a hijacked publish is pulled before it is proposed.
+    cooldown:
+      default-days: 5
+    # Patches are grouped apart because a PR of only patches merges itself.
+    groups:
+      actions-patch:
+        patterns: ['*']
+        update-types: [patch]
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
