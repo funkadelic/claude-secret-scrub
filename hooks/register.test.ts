@@ -127,10 +127,16 @@ test('leaves a secret-named assignment alone unless the value mixes letters and 
   }
 })
 
-test('passes a denied call through untouched', async ($, on) => {
+test('scrubs the message of a denied call', async ($, on) => {
   on('tool.call', () => ({ deny: `not allowed: ${GH}` }))
   const ran = await $.tool.call({ tool: 'Bash', command: 'env' })
-  expect(ran.deny).toBe(`not allowed: ${GH}`)
+  expect(ran.deny).toBe('not allowed: [REDACTED:github-pat]')
+})
+
+test('passes a clean denied call through untouched', async ($, on) => {
+  on('tool.call', () => ({ deny: 'not allowed' }))
+  const ran = await $.tool.call({ tool: 'Bash', command: 'env' })
+  expect(ran.deny).toBe('not allowed')
 })
 
 test('withholds the output when scrubbing fails', async ($, on) => {

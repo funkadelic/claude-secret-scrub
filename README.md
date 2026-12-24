@@ -33,8 +33,8 @@ marketplace with `funkadelic/claude-secret-scrub`, then Add plugin.
 - `api_key=`, `secret:`, `token=`, `password=` style assignments whose value looks like a secret
 
 It covers every tool, including subagents and MCP tools. If a tool fails and its error text holds a
-secret, the error is withheld and a scrubbed copy is shown instead. If scrubbing itself fails, the
-output is withheld rather than passed through.
+secret, the error is withheld and a scrubbed copy is shown instead. Messages from denied tool calls
+are scrubbed too. If scrubbing itself fails, the output is withheld rather than passed through.
 
 ## Limits
 

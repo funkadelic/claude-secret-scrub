@@ -5,7 +5,7 @@ export const register: Register = on => {
   // Every tool, subagents included. Untouched results pass through as core's own.
   on('tool.call', async ($, e, next) => {
     const ran = await next(e)
-    if (ran.deny !== undefined) return ran
+    if (ran.deny !== undefined) return { ...ran, deny: scrubText(ran.deny) }
 
     if (ran.isError) {
       const text = ran.text ?? ''
